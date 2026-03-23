@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adivina el refrán</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fondo: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      --papel: #fffef9;
+      --texto: #1a1a2e;
+      --acento: #e94560;
+      --acento2: #0f3460;
+      --correcto: #00b894;
+      --incorrecto: #d63031;
+      --aprobado: #00cec9;
+      --sombra: rgba(0, 0, 0, 0.2);
+      --amarillo: #fdcb6e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--fondo);
+      background-attachment: fixed;
+      color: var(--texto);
+      min-height: 100vh;
+      padding: 1.5rem;
+      font-size: 1.25rem;
+    }
+
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Contenedor más ancho solo en pantalla de juego */
+    .contenedor.contenedor-juego {
+      max-width: 1100px;
+      padding: 0 1rem;
+    }
+
+    /* ========== PANTALLA INICIO ========== */
+    .pantalla-inicio {
+      background: var(--papel);
+      border-radius: 2rem;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px var(--sombra);
+      text-align: center;
+      animation: entraInicio 0.6s ease;
+    }
+
+    @keyframes entraInicio {
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pantalla-inicio.oculto {
+      display: none !important;
+    }
+
+    .logo {
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .logo img {
+      max-width: 180px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(2px 2px 6px rgba(0,0,0,0.15));
+    }
+
+    .logo .logo-fallback {
+      font-size: 3.5rem;
+      display: none;
+    }
+
+    .pantalla-inicio h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #e94560);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .pantalla-inicio .subtitulo {
+      font-size: 1.2rem;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+
+    .form-grupo {
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grupo label {
+      display: block;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--acento2);
+    }
+
+    .form-grupo input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1.3rem;
+      font-family: inherit;
+      border: 3px solid #e0e0e0;
+      border-radius: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-grupo input:focus {
+      outline: none;
+      border-color: var(--acento);
+    }
+
+    .botones-inicio {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 1.1rem 2rem;
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-family: inherit;
+      border: none;
+      border-radius: 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 20px var(--sombra);
+    }
+
+    .btn-jugar {
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: white;
+    }
+
+    .btn-jugar:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+    }
+
+    .btn-instrucciones {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn-instrucciones:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ========== PANTALLA ELEGIR MODO ========== */
+    .pantalla-modos {
+      display: none;
+      background: var(--papel);
+      border-radius: 2rem;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px var(--sombra);
+      text-align: center;
+      animation: entraInicio 0.6s ease;
+    }
+
+    .pantalla-modos.visible {
+      display: block;
+    }
+
+    .pantalla-modos .logo img {
+      max-width: 140px;
+    }
+
+    .pantalla-modos h2 {
+      font-size: 2rem;
+      color: var(--acento2);
+      margin-bottom: 0.5rem;
+    }
+
+    .pantalla-modos .subtitulo-modos {
+      font-size: 1.2rem;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+
+    .botones-modos {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .btn-modo {
+      padding: 1.5rem 2rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-family: inherit;
+      border: none;
+      border-radius: 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 20px var(--sombra);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-modo-facil {
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: white;
+    }
+
+    .btn-modo-facil:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+    }
+
+    .btn-modo-dificil {
+      background: linear-gradient(135deg, #e17055, #d63031);
+      color: white;
+    }
+
+    .btn-modo-dificil:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(217, 48, 49, 0.4);
+    }
+
+    .btn-modo .emoji-modo {
+      font-size: 2.5rem;
+    }
+
+    .btn-modo .texto-modo {
+      flex: 1;
+    }
+
+    .btn-modo .titulo-modo {
+      display: block;
+      font-size: 1.3em;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn-modo .desc-modo {
+      font-size: 0.85em;
+      opacity: 0.95;
+    }
+
+    /* Emoticonos grandes en modo difícil */
+    .enunciado-emoticonos {
+      font-size: 4.5rem;
+      line-height: 1.3;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      color: var(--texto);
+      letter-spacing: 0.12em;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.3em;
+    }
+
+    .refran-caja.modo-dificil .enunciado {
+      display: none;
+    }
+
+    .refran-caja.modo-dificil .enunciado-emoticonos {
+      display: flex;
+    }
+
+    .refran-caja:not(.modo-dificil) .enunciado-emoticonos {
+      display: none !important;
+    }
+
+    /* ========== MODAL INSTRUCCIONES ========== */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-fondo.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: var(--papel);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+      animation: subeModal 0.4s ease;
+    }
+
+    @keyframes subeModal {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal h2 {
+      font-size: 1.8rem;
+      color: var(--acento2);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal ul {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .modal li {
+      padding: 0.6rem 0;
+      padding-left: 2rem;
+      position: relative;
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .modal li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--correcto);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .modal .cierre {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn-cerrar {
+      background: var(--acento);
+      color: white;
+    }
+
+    .btn-cerrar:hover {
+      background: #c73e54;
+      transform: translateY(-2px);
+    }
+
+    /* ========== JUEGO ========== */
+    #juego {
+      display: none;
+    }
+
+    #juego.visible {
+      display: block;
+      animation: entraInicio 0.5s ease;
+    }
+
+    .saludo-jugador {
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+      padding: 1.2rem 2rem;
+      border-radius: 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--acento2);
+      text-align: center;
+      box-shadow: 0 4px 15px var(--sombra);
+    }
+
+    .puntuacion-caja {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--papel);
+      padding: 1.35rem 2rem;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 25px var(--sombra);
+      margin-bottom: 1.25rem;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .pregunta-num {
+      color: var(--acento);
+    }
+
+    .puntos {
+      color: var(--correcto);
+    }
+
+    .refran-caja {
+      background: var(--papel);
+      padding: 2.5rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 40px var(--sombra);
+      margin-bottom: 1.25rem;
+      border: 4px solid transparent;
+      background-clip: padding-box;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .refran-caja::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #667eea, #e94560, #fdcb6e);
+    }
+
+    .enunciado {
+      font-size: 2.85rem;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      color: var(--texto);
+    }
+
+    .hueco {
+      display: inline-block;
+      color: var(--acento);
+      font-style: italic;
+      min-width: 200px;
+      font-size: 2.85rem;
+      border-bottom: 4px dashed var(--acento);
+      padding: 0 0.4rem;
+    }
+
+    /* Cuadrados grandes para las respuestas - 2x2 */
+    .opciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 700px) {
+      .opciones {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opcion {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 155px;
+      padding: 2rem 1.75rem;
+      font-size: 2.2rem;
+      font-weight: 700;
+      font-family: inherit;
+      text-align: center;
+      background: white;
+      border: 4px solid #e8e8e8;
+      border-radius: 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--texto);
+      position: relative;
+      width: 100%;
+    }
+
+    .opcion:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f8f4ff, #fff4f8);
+      border-color: var(--acento);
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px var(--sombra);
+    }
+
+    .opcion:disabled {
+      cursor: default;
+    }
+
+    .opcion.descartada {
+      opacity: 0.4;
+      pointer-events: none;
+      text-decoration: line-through;
+      background: #f0f0f0;
+    }
+
+    .opcion.correcta {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      border-color: var(--correcto);
+      color: #155724;
+    }
+
+    .opcion.incorrecta {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      border-color: var(--incorrecto);
+      color: #721c24;
+    }
+
+    .opcion.correcta::after {
+      content: ' ✓';
+      font-size: 1.3em;
+      margin-left: 0.3rem;
+    }
+
+    .opcion.incorrecta::after {
+      content: ' ✗';
+      font-size: 1.3em;
+      margin-left: 0.3rem;
+    }
+
+    .barra-juego {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-pista {
+      background: linear-gradient(135deg, #fdcb6e, #e17055);
+      color: #2d3436;
+      font-size: 1.75rem;
+      padding: 1.2rem 2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-pista:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(253, 203, 110, 0.5);
+    }
+
+    .btn-pista:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      text-align: center;
+      padding: 1.35rem 2rem;
+      margin-top: 1.25rem;
+      border-radius: 1.25rem;
+      font-size: 2.15rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.visible {
+      display: block;
+      animation: aparece 0.4s ease;
+    }
+
+    .feedback.acierto {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      color: #155724;
+    }
+
+    .feedback.fallo {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      color: #721c24;
+    }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .siguiente-caja {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn-siguiente {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 1.9rem;
+      padding: 1.25rem 2.5rem;
+    }
+
+    .btn-siguiente:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-siguiente:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ========== PANTALLA FINAL ========== */
+    .pantalla-final {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      background: var(--papel);
+      border-radius: 2rem;
+      box-shadow: 0 20px 60px var(--sombra);
+      animation: entraInicio 0.6s ease;
+    }
+
+    .pantalla-final.visible {
+      display: block;
+    }
+
+    .pantalla-final .emoji-resultado {
+      font-size: 5rem;
+      margin-bottom: 0.5rem;
+      animation: salta 0.6s ease;
+    }
+
+    @keyframes salta {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .caritas-tristes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .caritas-tristes span {
+      position: absolute;
+      font-size: 2rem;
+      top: -50px;
+      animation: caeCara 4s ease-in forwards;
+      opacity: 0.9;
+    }
+
+    @keyframes caeCara {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0.3;
+      }
+    }
+
+    .pantalla-final h2 {
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pantalla-final.aprobado h2 {
+      color: var(--correcto);
+    }
+
+    .pantalla-final.suspenso h2 {
+      color: var(--incorrecto);
+    }
+
+    .pantalla-final .nombre-resultado {
+      font-size: 1.8rem;
+      color: #666;
+      margin-bottom: 1rem;
+    }
+
+    .pantalla-final .resultado-texto {
+      font-size: 1.9rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .pantalla-final .puntos-finales {
+      font-size: 3rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+
+    .pantalla-final.aprobado .puntos-finales {
+      color: var(--correcto);
+    }
+
+    .pantalla-final.suspenso .puntos-finales {
+      color: var(--incorrecto);
+    }
+
+    .btn-reiniciar {
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: white;
+      margin-top: 1rem;
+    }
+
+    .btn-reiniciar:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* Tabla historial */
+    .historial-caja {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid #e8e8e8;
+    }
+
+    .historial-caja h3 {
+      font-size: 1.3rem;
+      color: var(--acento2);
+      margin-bottom: 0.75rem;
+    }
+
+    .tabla-historial {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      background: white;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 2px 10px var(--sombra);
+    }
+
+    .tabla-historial th,
+    .tabla-historial td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    .tabla-historial th {
+      background: var(--acento2);
+      color: white;
+      font-weight: 700;
+    }
+
+    .tabla-historial tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tabla-historial .resultado-aprobado {
+      color: var(--correcto);
+      font-weight: 700;
+    }
+
+    .tabla-historial .resultado-suspenso {
+      color: var(--incorrecto);
+      font-weight: 700;
+    }
+
+    .historial-vacio {
+      text-align: center;
+      color: #888;
+      padding: 1rem;
+      font-size: 1rem;
+    }
+
+    .bloque-pin {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .bloque-pin input {
+      padding: 0.5rem 0.75rem;
+      font-size: 1.1rem;
+      font-family: inherit;
+      border: 2px solid #ddd;
+      border-radius: 0.5rem;
+      width: 100px;
+    }
+
+    .bloque-pin .btn-ver-historial {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      background: var(--acento2);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    .bloque-pin .btn-ver-historial:hover {
+      opacity: 0.9;
+    }
+
+    .pin-error {
+      color: var(--incorrecto);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .historial-caja .bloque-desbloqueado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .historial-caja .btn-ocultar-historial {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #888;
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor" id="contenedor">
+    <!-- PANTALLA INICIO -->
+    <section class="pantalla-inicio" id="pantallaInicio">
+      <div class="logo"><img src="logo.png" alt="Adivina el refrán" onerror="this.style.display='none';var s=this.parentNode.querySelector('.logo-fallback');if(s){s.textContent='📚';s.style.display='block'}"><span class="logo-fallback" style="display:none"></span></div>
+      <h1>Adivina el refrán</h1>
+      <p class="subtitulo">Juega con refranes y demuestra lo que sabes</p>
+
+      <form id="formInicio">
+        <div class="form-grupo">
+          <label for="nombre">¿Cómo te llamas?</label>
+          <input type="text" id="nombre" placeholder="Tu nombre" required autocomplete="name">
+        </div>
+        <div class="botones-inicio">
+          <button type="submit" class="btn btn-jugar" id="btnJugar">🎮 Jugar</button>
+          <button type="button" class="btn btn-instrucciones" id="btnInstrucciones">❓ Cómo jugar</button>
+        </div>
+      </form>
+
+      <div class="historial-caja">
+        <h3>📋 Historial de partidas</h3>
+        <div class="bloque-pin" id="bloquePin">
+          <input type="password" id="inputPin" placeholder="PIN" maxlength="6" inputmode="numeric" autocomplete="off">
+          <button type="button" class="btn-ver-historial" id="btnVerHistorial">Ver historial</button>
+          <p class="pin-error" id="pinError" style="display:none">PIN incorrecto</p>
+        </div>
+        <div id="contenedorHistorialDesbloqueado" style="display:none">
+          <div class="bloque-desbloqueado">
+            <span></span>
+            <button type="button" class="btn-ocultar-historial" id="btnOcultarHistorial">Ocultar historial</button>
+          </div>
+          <div id="contenedorTablaHistorial">
+            <table class="tabla-historial" id="tablaHistorial">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Aciertos</th>
+                <th>Resultado</th>
+              </tr>
+            </thead>
+              <tbody id="cuerpoTablaHistorial">
+              </tbody>
+            </table>
+            <p class="historial-vacio" id="historialVacio" style="display:none">Aún no hay partidas guardadas. ¡Juega y aparecerán aquí!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA ELEGIR MODO -->
+    <section class="pantalla-modos" id="pantallaModos">
+      <div class="logo"><img src="logo.png" alt="Adivina el refrán" onerror="this.style.display='none';var s=this.parentNode.querySelector('.logo-fallback');if(s){s.textContent='📚';s.style.display='block'}"><span class="logo-fallback" style="display:none"></span></div>
+      <h2>Elige modo de juego</h2>
+      <p class="subtitulo-modos">¿Cómo quieres jugar, <span id="nombreModos"></span>?</p>
+      <div class="botones-modos">
+        <button type="button" class="btn-modo btn-modo-facil" id="btnModoFacil">
+          <span class="emoji-modo">✏️</span>
+          <span class="texto-modo">
+            <span class="titulo-modo">Modo fácil</span>
+            <span class="desc-modo">Completa el refrán con la palabra que falta</span>
+          </span>
+        </button>
+        <button type="button" class="btn-modo btn-modo-dificil" id="btnModoDificil">
+          <span class="emoji-modo">😀🎭</span>
+          <span class="texto-modo">
+            <span class="titulo-modo">Modo difícil</span>
+            <span class="desc-modo">Adivina el refrán por los emoticonos</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MODAL INSTRUCCIONES -->
+    <div class="modal-fondo" id="modalInstrucciones">
+      <div class="modal">
+        <h2>❓ Cómo jugar</h2>
+        <ul>
+          <li><strong>Modo fácil:</strong> Verás un refrán con una palabra en blanco. Elige la opción que lo completa. Tienes botón 💡 Pista (quita 2 opciones).</li>
+          <li><strong>Modo difícil:</strong> Verás unos emoticonos que representan un refrán. Elige de las 4 opciones el refrán correcto.</li>
+          <li>En ambos modos hay 10 preguntas y 4 opciones; necesitas acertar <strong>al menos 6</strong> para aprobar.</li>
+          <li>¡Diviértete con la sabiduría popular!</li>
+        </ul>
+        <div class="cierre">
+          <button type="button" class="btn btn-cerrar" id="btnCerrarInstrucciones">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JUEGO -->
+    <div id="juego">
+      <p class="saludo-jugador" id="saludoJugador"></p>
+      <div class="puntuacion-caja">
+        <span class="pregunta-num">Pregunta <span id="numPregunta">1</span> de <span id="totalPreguntas">10</span></span>
+        <span class="puntos">Aciertos: <span id="aciertos">0</span> / <span id="totalPreguntas2">10</span></span>
+      </div>
+
+      <div class="refran-caja" id="refranCaja">
+        <p class="enunciado" id="enunciado"></p>
+        <div class="enunciado-emoticonos" id="enunciadoEmoticonos"></div>
+        <div class="opciones" id="opciones"></div>
+        <div class="barra-juego" id="barraPista">
+          <button type="button" class="btn btn-pista" id="btnPista">💡 Usar pista</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="siguiente-caja">
+        <button type="button" class="btn btn-siguiente" id="btnSiguiente" disabled>Siguiente refrán →</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div class="pantalla-final" id="pantallaFinal">
+      <div class="emoji-resultado" id="emojiResultado"></div>
+      <h2 id="tituloResultado"></h2>
+      <p class="nombre-resultado" id="nombreResultado"></p>
+      <p class="resultado-texto" id="resultadoTexto"></p>
+      <p class="puntos-finales" id="puntosFinales"></p>
+      <button type="button" class="btn btn-reiniciar" id="btnReiniciar">🔄 Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <script>
+    const refranes = [
+      { inicio: "A quien madruga, Dios le", correcta: "ayuda", opciones: ["ayuda", "acuesta", "escucha", "sigue"], refranCompleto: "A quien madruga, Dios le ayuda", emoticonos: "🌅👤🙏✨" },
+      { inicio: "No hay mal que por bien no", correcta: "venga", opciones: ["venga", "vaya", "salga", "llegue"], refranCompleto: "No hay mal que por bien no venga", emoticonos: "😔➡️😊" },
+      { inicio: "Más vale tarde que", correcta: "nunca", opciones: ["nunca", "temprano", "pronto", "siempre"], refranCompleto: "Más vale tarde que nunca", emoticonos: "⏰👍❌🕐" },
+      { inicio: "En boca cerrada no entran", correcta: "moscas", opciones: ["moscas", "palabras", "sorpresas", "mentiras"], refranCompleto: "En boca cerrada no entran moscas", emoticonos: "🤐🪰❌" },
+      { inicio: "Camarón que se duerme se lo lleva la", correcta: "corriente", opciones: ["corriente", "ola", "marea", "playa"], refranCompleto: "Camarón que se duerme se lo lleva la corriente", emoticonos: "🦐😴🌊" },
+      { inicio: "Dime con quién andas y te diré quién", correcta: "eres", opciones: ["eres", "conoces", "ayudas", "quieres"], refranCompleto: "Dime con quién andas y te diré quién eres", emoticonos: "👥🤔👤" },
+      { inicio: "A caballo regalado no le mires el", correcta: "diente", opciones: ["diente", "lomo", "rabo", "oreja"], refranCompleto: "A caballo regalado no le mires el diente", emoticonos: "🐴🎁🦷👀❌" },
+      { inicio: "Quien mucho abarca, poco", correcta: "aprieta", opciones: ["aprieta", "logra", "guarda", "pide"], refranCompleto: "Quien mucho abarca, poco aprieta", emoticonos: "📦📦🤏" },
+      { inicio: "Ojos que no ven, corazón que no", correcta: "siente", opciones: ["siente", "late", "llora", "canta"], refranCompleto: "Ojos que no ven, corazón que no siente", emoticonos: "👀❌❤️❌" },
+      { inicio: "De tal palo, tal", correcta: "astilla", opciones: ["astilla", "rama", "árbol", "madera"], refranCompleto: "De tal palo, tal astilla", emoticonos: "🪵➡️🪵" },
+      { inicio: "La práctica hace al", correcta: "maestro", opciones: ["maestro", "principiante", "experto", "alumno"], refranCompleto: "La práctica hace al maestro", emoticonos: "🏋️👨‍🏫" },
+      { inicio: "Cuando el río suena, agua", correcta: "lleva", opciones: ["lleva", "tiene", "trae", "sale"], refranCompleto: "Cuando el río suena, agua lleva", emoticonos: "🌊🔊💧" },
+      { inicio: "Más vale pájaro en mano que ciento", correcta: "volando", opciones: ["volando", "en el nido", "en el árbol", "cantando"], refranCompleto: "Más vale pájaro en mano que ciento volando", emoticonos: "🐦✋✅🐦🐦🕊️" },
+      { inicio: "Cada oveja con su", correcta: "pareja", opciones: ["pareja", "cordero", "rebaño", "lana"], refranCompleto: "Cada oveja con su pareja", emoticonos: "🐑❤️🐑" },
+      { inicio: "Quien se fue a Sevilla perdió su", correcta: "silla", opciones: ["silla", "casa", "dinero", "amor"], refranCompleto: "Quien se fue a Sevilla perdió su silla", emoticonos: "🚶‍♂️🏙️🪑❌" },
+      { inicio: "A falta de pan, buenas son", correcta: "tortas", opciones: ["tortas", "galletas", "migas", "bollos"], refranCompleto: "A falta de pan, buenas son tortas", emoticonos: "🍞❌➡️🥞👍" },
+      { inicio: "Más sabe el diablo por", correcta: "viejo", opciones: ["viejo", "listo", "astuto", "malo"], refranCompleto: "Más sabe el diablo por viejo que por diablo", emoticonos: "😈👴🧠" },
+      { inicio: "Cada loco con su", correcta: "tema", opciones: ["tema", "locura", "idea", "rollo"], refranCompleto: "Cada loco con su tema", emoticonos: "🤪💭" },
+      { inicio: "A palabras necias, oídos", correcta: "sordos", opciones: ["sordos", "atentos", "abiertos", "cerrados"], refranCompleto: "A palabras necias, oídos sordos", emoticonos: "🗣️🙄➡️🙉" },
+      { inicio: "El que la sigue, la", correcta: "consigue", opciones: ["consigue", "alcanza", "logra", "obtiene"], refranCompleto: "El que la sigue, la consigue", emoticonos: "🏃‍♂️➡️🏆" },
+      { inicio: "El que algo quiere, algo le", correcta: "cuesta", opciones: ["cuesta", "pide", "da", "vale"], refranCompleto: "El que algo quiere, algo le cuesta", emoticonos: "🎯💸" },
+      { inicio: "Dios aprieta pero no", correcta: "ahoga", opciones: ["ahoga", "abandona", "olvida", "castiga"], refranCompleto: "Dios aprieta pero no ahoga", emoticonos: "😇🤏😖➡️🫁💨" },
+      { inicio: "Perro ladrador poco", correcta: "mordedor", opciones: ["mordedor", "valiente", "bravo", "fiero"], refranCompleto: "Perro ladrador poco mordedor", emoticonos: "🐶🗣️❌🦷" },
+      { inicio: "Dios los cría y ellos se", correcta: "juntan", opciones: ["juntan", "entienden", "unen", "reúnen"], refranCompleto: "Dios los cría y ellos se juntan", emoticonos: "🙏🫂🤝" },
+      { inicio: "Perro que ladra no", correcta: "muerde", opciones: ["muerde", "ataca", "mata", "persigue"], refranCompleto: "Perro que ladra no muerde", emoticonos: "🐶🗣️❌🦷" },
+      { inicio: "En casa de herrero, cuchillo de", correcta: "palo", opciones: ["palo", "madera", "hierro", "metal"], refranCompleto: "En casa de herrero, cuchillo de palo", emoticonos: "🏠🔨➡️🪵🔪" },
+      { inicio: "Quien se pica,", correcta: "ajos come", opciones: ["ajos come", "cebollas come", "pimientos come", "verduras come"], refranCompleto: "Quien se pica, ajos come", emoticonos: "😤➡️🧄😬" },
+      { inicio: "A buen entendedor pocas palabras", correcta: "bastan", opciones: ["bastan", "sobran", "alcanzan", "llegan"], refranCompleto: "A buen entendedor pocas palabras bastan", emoticonos: "🧠👌🗨️" },
+      { inicio: "A cada cerdo le llega su", correcta: "san Martín", opciones: ["san Martín", "momento", "hora", "día"], refranCompleto: "A cada cerdo le llega su san Martín", emoticonos: "🐖⏳⚖️" },
+      { inicio: "Aunque la mona se vista de seda, mona se", correcta: "queda", opciones: ["queda", "viste", "sigue", "mantiene"], refranCompleto: "Aunque la mona se vista de seda, mona se queda", emoticonos: "🐒👗✨➡️🐒" },
+      { inicio: "Éramos pocos y parió la", correcta: "abuela", opciones: ["abuela", "vecina", "tía", "madre"], refranCompleto: "Éramos pocos y parió la abuela", emoticonos: "👵🤰😅" },
+      { inicio: "Hablando del rey de Roma, por la puerta", correcta: "asoma", opciones: ["asoma", "entra", "aparece", "sale"], refranCompleto: "Hablando del rey de Roma, por la puerta asoma", emoticonos: "👑🚪😲" },
+      { inicio: "Hasta el cuarenta de mayo no te quites el", correcta: "sayo", opciones: ["sayo", "abrigo", "saco", "traje"], refranCompleto: "Hasta el cuarenta de mayo no te quites el sayo", emoticonos: "📅🌸🧥" },
+      { inicio: "No hay peor ciego que el que no quiere", correcta: "ver", opciones: ["ver", "oir", "entender", "aceptar"], refranCompleto: "No hay peor ciego que el que no quiere ver", emoticonos: "🙈❌👀" }
+    ];
+
+    const TOTAL = 10;
+    const MIN_APROBADO = 6;
+
+    let nombreJugador = "";
+    let modoActual = "facil";
+    let refranesJuego = [];
+    let indiceActual = 0;
+    let aciertos = 0;
+    let respondido = false;
+    let pistaUsada = false;
+    let timeoutSiguiente = null;
+
+    const pantallaInicio = document.getElementById("pantallaInicio");
+    const pantallaModos = document.getElementById("pantallaModos");
+    const nombreModosEl = document.getElementById("nombreModos");
+    const btnModoFacil = document.getElementById("btnModoFacil");
+    const btnModoDificil = document.getElementById("btnModoDificil");
+    const refranCaja = document.getElementById("refranCaja");
+    const enunciadoEmoticonos = document.getElementById("enunciadoEmoticonos");
+    const barraPista = document.getElementById("barraPista");
+    const formInicio = document.getElementById("formInicio");
+    const modalInstrucciones = document.getElementById("modalInstrucciones");
+    const btnInstrucciones = document.getElementById("btnInstrucciones");
+    const btnCerrarInstrucciones = document.getElementById("btnCerrarInstrucciones");
+    const juegoEl = document.getElementById("juego");
+    const saludoJugador = document.getElementById("saludoJugador");
+    const numPreguntaEl = document.getElementById("numPregunta");
+    const totalPreguntasEl = document.getElementById("totalPreguntas");
+    const aciertosEl = document.getElementById("aciertos");
+    const totalPreguntas2El = document.getElementById("totalPreguntas2");
+    const enunciadoEl = document.getElementById("enunciado");
+    const opcionesEl = document.getElementById("opciones");
+    const feedbackEl = document.getElementById("feedback");
+    const btnPista = document.getElementById("btnPista");
+    const btnSiguiente = document.getElementById("btnSiguiente");
+    const pantallaFinal = document.getElementById("pantallaFinal");
+    const emojiResultado = document.getElementById("emojiResultado");
+    const tituloResultado = document.getElementById("tituloResultado");
+    const nombreResultado = document.getElementById("nombreResultado");
+    const resultadoTextoEl = document.getElementById("resultadoTexto");
+    const puntosFinalesEl = document.getElementById("puntosFinales");
+    const btnReiniciar = document.getElementById("btnReiniciar");
+
+    function barajar(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    formInicio.addEventListener("submit", (e) => {
+      e.preventDefault();
+      nombreJugador = document.getElementById("nombre").value.trim() || "Jugador";
+      pantallaInicio.classList.add("oculto");
+      pantallaModos.classList.add("visible");
+      nombreModosEl.textContent = nombreJugador;
+    });
+
+    btnModoFacil.addEventListener("click", () => empezarJuego("facil"));
+    btnModoDificil.addEventListener("click", () => empezarJuego("dificil"));
+
+    btnInstrucciones.addEventListener("click", () => {
+      modalInstrucciones.classList.add("visible");
+    });
+
+    btnCerrarInstrucciones.addEventListener("click", () => {
+      modalInstrucciones.classList.remove("visible");
+    });
+
+    modalInstrucciones.addEventListener("click", (e) => {
+      if (e.target === modalInstrucciones) modalInstrucciones.classList.remove("visible");
+    });
+
+    function empezarJuego(modo) {
+      modoActual = modo;
+      document.getElementById("contenedor").classList.add("contenedor-juego");
+      pantallaModos.classList.remove("visible");
+      juegoEl.classList.add("visible");
+      pantallaFinal.classList.remove("visible");
+
+      refranesJuego = barajar(refranes).slice(0, TOTAL);
+      indiceActual = 0;
+      aciertos = 0;
+
+      refranCaja.classList.toggle("modo-dificil", modo === "dificil");
+      barraPista.style.display = modo === "facil" ? "flex" : "none";
+
+      saludoJugador.textContent = "¡Hola, " + nombreJugador + "! " + (modo === "facil" ? "Modo fácil ✏️" : "Modo difícil 😀🎭");
+      totalPreguntasEl.textContent = TOTAL;
+      totalPreguntas2El.textContent = TOTAL;
+
+      mostrarPregunta();
+    }
+
+    function mostrarPregunta() {
+      respondido = false;
+      pistaUsada = false;
+      btnPista.disabled = false;
+
+      const r = refranesJuego[indiceActual];
+      numPreguntaEl.textContent = indiceActual + 1;
+      aciertosEl.textContent = aciertos;
+
+      if (modoActual === "facil") {
+        enunciadoEl.style.display = "block";
+        enunciadoEl.innerHTML = `${r.inicio} <span class="hueco">______</span>`;
+        enunciadoEmoticonos.textContent = "";
+        const opcionesMezcladas = barajar(r.opciones);
+        opcionesEl.innerHTML = "";
+        opcionesMezcladas.forEach(texto => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opcion";
+          btn.textContent = texto;
+          btn.dataset.valor = texto;
+          btn.addEventListener("click", () => elegir(texto, btn, r.correcta));
+          opcionesEl.appendChild(btn);
+        });
+      } else {
+        enunciadoEl.style.display = "none";
+        enunciadoEmoticonos.textContent = r.emoticonos;
+        // Las 3 respuestas incorrectas son siempre otros refranes completos (no el actual)
+        const otrosRefranes = refranes
+          .filter(x => x.refranCompleto !== r.refranCompleto)
+          .map(x => x.refranCompleto);
+        const tresIncorrectas = barajar(otrosRefranes).slice(0, 3);
+        const cuatroOpciones = [r.refranCompleto, ...tresIncorrectas];
+        const opcionesMezcladas = barajar(cuatroOpciones);
+        opcionesEl.innerHTML = "";
+        opcionesMezcladas.forEach(texto => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opcion";
+          btn.textContent = texto;
+          btn.dataset.valor = texto;
+          btn.addEventListener("click", () => elegir(texto, btn, r.refranCompleto));
+          opcionesEl.appendChild(btn);
+        });
+      }
+
+      feedbackEl.className = "feedback";
+      feedbackEl.classList.remove("visible", "acierto", "fallo");
+      feedbackEl.textContent = "";
+      btnSiguiente.disabled = true;
+    }
+
+    function usarPista() {
+      if (respondido || pistaUsada || modoActual !== "facil") return;
+      pistaUsada = true;
+      btnPista.disabled = true;
+
+      const r = refranesJuego[indiceActual];
+      const correctaValor = r.correcta;
+      const botones = opcionesEl.querySelectorAll(".opcion");
+      const incorrectas = [...botones].filter(b => b.dataset.valor !== correctaValor);
+      const aDescartar = barajar(incorrectas).slice(0, 2);
+
+      aDescartar.forEach(btn => {
+        btn.classList.add("descartada");
+        btn.disabled = true;
+      });
+    }
+
+    btnPista.addEventListener("click", usarPista);
+
+    function elegir(texto, boton, respuestaCorrecta) {
+      if (respondido) return;
+      respondido = true;
+      btnPista.disabled = true;
+
+      const opciones = opcionesEl.querySelectorAll(".opcion");
+
+      opciones.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.valor === respuestaCorrecta) {
+          btn.classList.add("correcta");
+        } else if (btn === boton) {
+          btn.classList.add("incorrecta");
+        }
+      });
+
+      if (texto === respuestaCorrecta) {
+        aciertos++;
+        feedbackEl.textContent = "¡Muy bien! 👍";
+        feedbackEl.className = "feedback visible acierto";
+      } else {
+        feedbackEl.textContent = modoActual === "facil"
+          ? `¡Casi! La respuesta correcta era: "${respuestaCorrecta}"`
+          : `¡Casi! El refrán era: "${respuestaCorrecta}"`;
+        feedbackEl.className = "feedback visible fallo";
+      }
+
+      aciertosEl.textContent = aciertos;
+      btnSiguiente.disabled = false;
+      if (timeoutSiguiente) clearTimeout(timeoutSiguiente);
+      timeoutSiguiente = setTimeout(() => {
+        timeoutSiguiente = null;
+        siguiente();
+      }, 1500);
+    }
+
+    function siguiente() {
+      indiceActual++;
+      if (indiceActual >= refranesJuego.length) {
+        mostrarFinal();
+      } else {
+        mostrarPregunta();
+      }
+    }
+
+    var CLAVE_HISTORIAL = "adivinaRefranHistorial";
+
+    function guardarEnHistorial() {
+      var aprobado = aciertos >= MIN_APROBADO;
+      var lista = [];
+      try {
+        var guardado = localStorage.getItem(CLAVE_HISTORIAL);
+        if (guardado) lista = JSON.parse(guardado);
+      } catch (e) {}
+      lista.push({
+        nombre: nombreJugador,
+        edad: null,
+        aciertos: aciertos,
+        resultado: aprobado ? "Aprobado" : "Suspenso"
+      });
+      try {
+        localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(lista));
+      } catch (e) {}
+      pintarHistorial();
+    }
+
+    function pintarHistorial() {
+      var tbody = document.getElementById("cuerpoTablaHistorial");
+      var tabla = document.getElementById("tablaHistorial");
+      var vacio = document.getElementById("historialVacio");
+      if (!tbody) return;
+      var lista = [];
+      try {
+        var guardado = localStorage.getItem(CLAVE_HISTORIAL);
+        if (guardado) lista = JSON.parse(guardado);
+      } catch (e) {}
+      tbody.innerHTML = "";
+      if (lista.length === 0) {
+        tabla.style.display = "none";
+        vacio.style.display = "block";
+        return;
+      }
+      tabla.style.display = "table";
+      vacio.style.display = "none";
+      for (var i = lista.length - 1; i >= 0; i--) {
+        var r = lista[i];
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + (r.nombre || "-") + "</td><td>" + (r.aciertos != null ? r.aciertos + " / " + TOTAL : "-") + "</td><td class=\"resultado-" + (r.resultado === "Aprobado" ? "aprobado" : "suspenso") + "\">" + (r.resultado || "-") + "</td>";
+        tbody.appendChild(tr);
+      }
+    }
+
+    function mostrarFinal() {
+      juegoEl.classList.remove("visible");
+      pantallaFinal.classList.add("visible");
+
+      const aprobado = aciertos >= MIN_APROBADO;
+
+      guardarEnHistorial();
+
+      pantallaFinal.classList.remove("aprobado", "suspenso");
+      pantallaFinal.classList.add(aprobado ? "aprobado" : "suspenso");
+
+      emojiResultado.textContent = aprobado ? "🏆" : "💪";
+      tituloResultado.textContent = aprobado ? "¡Aprobado!" : "¡A seguir practicando!";
+      nombreResultado.textContent = nombreJugador;
+      puntosFinalesEl.textContent = aciertos + " de " + TOTAL + " aciertos";
+
+      if (aprobado) {
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+          setTimeout(() => { confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0 } }); }, 200);
+          setTimeout(() => { confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1 } }); }, 400);
+        }
+        if (aciertos === TOTAL) {
+          resultadoTextoEl.textContent = "¡Perfecto! Eres un auténtico sabio de los refranes.";
+        } else if (aciertos >= 8) {
+          resultadoTextoEl.textContent = "¡Muy bien! Se nota que los refranes no se te olvidan.";
+        } else {
+          resultadoTextoEl.textContent = "¡Bien hecho! Has superado el mínimo. Sigue así.";
+        }
+      } else {
+        var caras = ["😢", "😞", "😔", "💔", "🥺"];
+        var cont = document.getElementById("caritasTristes");
+        if (cont) cont.remove();
+        cont = document.createElement("div");
+        cont.id = "caritasTristes";
+        cont.className = "caritas-tristes";
+        for (var i = 0; i < 35; i++) {
+          var s = document.createElement("span");
+          s.textContent = caras[Math.floor(Math.random() * caras.length)];
+          s.style.left = Math.random() * 100 + "%";
+          s.style.animationDelay = (Math.random() * 2) + "s";
+          s.style.fontSize = (1.2 + Math.random() * 1.5) + "rem";
+          cont.appendChild(s);
+        }
+        document.body.appendChild(cont);
+        resultadoTextoEl.textContent = "Necesitabas al menos " + MIN_APROBADO + " aciertos. ¡Vuelve a intentarlo, que los refranes son sabiduría popular!";
+      }
+    }
+
+    btnSiguiente.addEventListener("click", () => {
+      if (timeoutSiguiente) clearTimeout(timeoutSiguiente);
+      timeoutSiguiente = null;
+      siguiente();
+    });
+
+    btnReiniciar.addEventListener("click", () => {
+      var ct = document.getElementById("caritasTristes");
+      if (ct) ct.remove();
+      document.getElementById("contenedor").classList.remove("contenedor-juego");
+      pantallaFinal.classList.remove("visible");
+      juegoEl.classList.remove("visible");
+      pantallaModos.classList.add("visible");
+    });
+
+    var PIN_HISTORIAL = "1234";
+
+    document.getElementById("btnVerHistorial").addEventListener("click", function() {
+      var input = document.getElementById("inputPin");
+      var bloquePin = document.getElementById("bloquePin");
+      var desbloqueado = document.getElementById("contenedorHistorialDesbloqueado");
+      var error = document.getElementById("pinError");
+      if (input.value === PIN_HISTORIAL) {
+        error.style.display = "none";
+        bloquePin.style.display = "none";
+        desbloqueado.style.display = "block";
+        input.value = "";
+        pintarHistorial();
+      } else {
+        error.style.display = "block";
+      }
+    });
+
+    document.getElementById("inputPin").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") document.getElementById("btnVerHistorial").click();
+    });
+
+    document.getElementById("btnOcultarHistorial").addEventListener("click", function() {
+      document.getElementById("bloquePin").style.display = "flex";
+      document.getElementById("contenedorHistorialDesbloqueado").style.display = "none";
+      document.getElementById("inputPin").value = "";
+      document.getElementById("pinError").style.display = "none";
+    });
+
+    pintarHistorial();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</body>
+</html>
